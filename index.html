@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .container {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        flex-direction: column;
+      }
+      .wrapper,
+      .result {
+        display: flex;
+        flex-direction: column;
+        row-gap: 12px;
+      }
+      .result {
+        height: 145px;
+        overflow: auto;
+        background: #eee;
+        padding: 12px;
+        border-radius: 8px;
+        color: steelblue;
+      }
+      .input-wrapper,
+      .result_row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+      }
+      .result_row {
+        gap: 10px;
+      }
+      label {
+        font-size: 16px;
+        width: 100px;
+      }
+      input {
+        padding: 6px 12px;
+        font-size: 16px;
+        border-radius: 8px;
+        border: 1px solid #0008;
+      }
+      input.focus {
+        border: 1px solid #000;
+      }
+      button {
+        padding-block: 8px;
+        border-radius: 8px;
+        background-color: skyblue;
+        border: none;
+        font-size: 16px;
+        color: #fff;
+      }
+      .hidden {
+        display: none;
+      }
+      .xs {
+        width: 15px;
+      }
+      .sm {
+        width: 30px;
+      }
+      .md {
+        width: 40px;
+      }
+      .lg {
+        width: 60px;
+      }
+      .xl {
+        width: 90px;
+      }
+      .text_right {
+        text-align: right;
+      }
+      .text_center {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="wrapper">
+        <div class="input-wrapper">
+          <label for="year">입사연도</label>
+          <input type="number" id="year" />
+        </div>
+        <div class="input-wrapper">
+          <label for="salary">초기연봉(만원)</label>
+          <input type="number" id="salary" />
+        </div>
+        <div class="input-wrapper">
+          <label for="ratio">연봉상승률(%)</label>
+          <input type="number" id="ratio" />
+        </div>
+        <button class="calculate">계산</button>
+      </div>
+      <div class="result hidden">계산 결과</div>
+    </div>
+    <script>
+      const increaseSalary = () => {
+        const thisYear = new Date().getFullYear();
+        const yearOfEmployment = Number(document.querySelector("#year").value);
+        const salary = Number(document.querySelector("#salary").value) * 10000;
+        const ratio = Number(document.querySelector("#ratio").value) / 100;
+        const career = thisYear - yearOfEmployment;
+        const newSalaries = [];
+        for (let i = 0; i <= career; i++) {
+          const increaseRatio = Math.pow(1 + ratio, i);
+          const newSalary = parseInt(salary * increaseRatio).toLocaleString();
+          newSalaries.push({
+            year: thisYear - career + i,
+            career: i,
+            newSalary,
+          });
+        }
+        const resultEl = document.querySelector(".result");
+        resultEl.innerHTML = "";
+        resultEl.classList.remove("hidden");
+        for (let i = 0; i < newSalaries.length; i++) {
+          const divEl = document.createElement("div");
+          divEl.className = "result_row";
+          divEl.innerHTML = `<span class="lg">기준연도</span><span class="md">${newSalaries[i].year}</span><span class="sm">경력</span><span class="xs text_center">${newSalaries[i].career}</span><span class="sm">연봉</span><span class="xl text_right">${newSalaries[i].newSalary}</span>`;
+          resultEl.appendChild(divEl);
+        }
+        return newSalaries;
+      };
+      const calBtn = document.querySelector(".calculate");
+      calBtn.addEventListener("click", increaseSalary);
+
+      document.querySelector("#ratio").addEventListener("keyup", (e) => {
+        if (e.key === "Enter") {
+          increaseSalary();
+        }
+      });
+    </script>
+  </body>
+</html>
