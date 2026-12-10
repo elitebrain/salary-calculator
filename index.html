@@ -1,145 +1,307 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>연봉 계산기</title>
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        color: #333;
+      }
+
       .container {
-        width: 100vw;
-        height: 100vh;
+        width: 100%;
+        min-height: 100vh;
+        padding: 24px 16px;
         display: flex;
         justify-content: center;
         align-items: center;
         gap: 20px;
         flex-direction: column;
       }
-      .wrapper,
-      .result {
+
+      .wrapper {
         display: flex;
         flex-direction: column;
         row-gap: 12px;
       }
-      .result {
-        height: 200px;
-        overflow: auto;
-        background: #eee;
-        padding: 12px;
-        border-radius: 8px;
-        color: steelblue;
-      }
-      .input-wrapper,
-      .result_row {
+
+      .input-wrapper {
         display: flex;
-        justify-content: center;
+        justify-content: space-between;
         align-items: center;
         gap: 20px;
       }
-      .result_row {
-        gap: 10px;
-      }
+
       label {
         font-size: 16px;
-        width: 100px;
+        width: 130px;
       }
+
       input {
-        padding: 6px 12px;
+        padding: 8px 12px;
         font-size: 16px;
         border-radius: 8px;
-        border: 1px solid #0008;
-        width: 100px;
+        border: 1px solid #aaa;
+        width: 130px;
+        outline: none;
       }
-      input.focus {
-        border: 1px solid #000;
+
+      input:focus {
+        border-color: steelblue;
       }
+
       button {
-        padding-block: 8px;
+        padding: 10px;
         border-radius: 8px;
         background-color: skyblue;
         border: none;
         font-size: 16px;
         color: #fff;
+        cursor: pointer;
       }
-      .hidden {
-        display: none;
+
+      button:hover {
+        background-color: #69b9d9;
       }
-      .xs {
-        width: 15px;
+
+      /* 결과 영역 */
+
+      .result {
+        width: 100%;
+        max-width: 480px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        overflow: hidden;
       }
-      .sm {
-        width: 30px;
+
+      .table-wrapper {
+        max-height: 360px;
+        overflow: auto;
       }
-      .md {
-        width: 40px;
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        white-space: nowrap;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
       }
-      .lg {
-        width: 60px;
+
+      th,
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #eee;
       }
-      .xl {
-        width: 90px;
+
+      th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background-color: #f5f6f8;
+        color: #666;
+        font-weight: 600;
       }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr:hover {
+        background-color: #f7f8fa;
+      }
+
+      /* 미래 예측 연봉 */
+
+      .future {
+        color: steelblue;
+      }
+
+      .future-start td {
+        border-top: 1px dashed #aac5d8;
+      }
+
+      .result-caption {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px;
+        border-top: 1px solid #eee;
+        font-size: 12px;
+        color: #888;
+      }
+
+      .indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: steelblue;
+      }
+
       .text_right {
         text-align: right;
       }
+
       .text_center {
         text-align: center;
       }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 480px) {
+        th,
+        td {
+          padding: 12px 8px;
+          font-size: 13px;
+        }
+      }
     </style>
   </head>
+
   <body>
     <div class="container">
-      <div class="wrapper">
+      <form class="wrapper">
         <div class="input-wrapper">
           <label for="year">입사연도</label>
-          <input type="number" id="year" />
+          <input type="number" id="year" min="1900" step="1" required />
         </div>
+
         <div class="input-wrapper">
           <label for="salary">초기연봉(만원)</label>
-          <input type="number" id="salary" />
+          <input type="number" id="salary" min="1" step="any" required />
         </div>
+
         <div class="input-wrapper">
           <label for="ratio">연봉상승률(%)</label>
-          <input type="number" id="ratio" />
+          <input type="number" id="ratio" min="-100" step="any" required />
         </div>
-        <button class="calculate">계산</button>
+
+        <div class="input-wrapper">
+          <label for="forecastYears">미래 예측 기간(년)</label>
+          <input
+            type="number"
+            id="forecastYears"
+            min="0"
+            max="50"
+            step="1"
+            value="0"
+            required
+          />
+        </div>
+
+        <button type="submit" class="calculate">계산</button>
+      </form>
+
+      <div class="result hidden">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th class="text_center">연도</th>
+                <th class="text_center">경력</th>
+                <th class="text_right">연봉(원)</th>
+                <th class="text_right">누적 상승률</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+        </div>
+
+        <div class="result-caption hidden">
+          <span class="indicator"></span>
+          <span>미래 예측 연봉</span>
+        </div>
       </div>
-      <div class="result hidden">계산 결과</div>
     </div>
+
     <script>
+      const thisYear = new Date().getFullYear();
+
+      // 입사연도 최대값 설정
+      document.querySelector("#year").max = thisYear;
+
       const increaseSalary = () => {
-        const thisYear = new Date().getFullYear();
         const yearOfEmployment = Number(document.querySelector("#year").value);
+
         const salary = Number(document.querySelector("#salary").value) * 10000;
+
         const ratio = Number(document.querySelector("#ratio").value) / 100;
+
+        const forecastYears = Number(
+          document.querySelector("#forecastYears").value
+        );
+
         const career = thisYear - yearOfEmployment;
+        const totalYears = career + forecastYears;
         const newSalaries = [];
-        for (let i = 0; i <= career; i++) {
+
+        // 현재 연도 + 미래 예측 기간까지 계산
+        for (let i = 0; i <= totalYears; i++) {
+          const year = yearOfEmployment + i;
           const increaseRatio = Math.pow(1 + ratio, i);
-          const newSalary = parseInt(salary * increaseRatio).toLocaleString();
+          const newSalary = Math.round(salary * increaseRatio);
+
           newSalaries.push({
-            year: thisYear - career + i,
+            year,
             career: i,
             newSalary,
+            increaseRatio,
+            isFuture: year > thisYear,
           });
         }
+
         const resultEl = document.querySelector(".result");
-        resultEl.innerHTML = "";
+        const resultBody = document.querySelector("#resultBody");
+        const resultCaption = document.querySelector(".result-caption");
+
+        resultBody.innerHTML = newSalaries
+          .map(({ year, career, newSalary, increaseRatio, isFuture }) => {
+            const rowClass = [
+              isFuture ? "future" : "",
+              year === thisYear + 1 ? "future-start" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            const cumulativeRatio = ((increaseRatio - 1) * 100).toFixed(2);
+
+            return `
+              <tr class="${rowClass}">
+                <td class="text_center">${year}</td>
+                <td class="text_center">${career}년</td>
+                <td class="text_right">
+                  ${newSalary.toLocaleString("ko-KR")}
+                </td>
+                <td class="text_right">${cumulativeRatio}%</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        // 미래 예측 기간이 있는 경우에만 안내 문구 표시
+        resultCaption.classList.toggle("hidden", forecastYears === 0);
+
         resultEl.classList.remove("hidden");
-        for (let i = 0; i < newSalaries.length; i++) {
-          const divEl = document.createElement("div");
-          divEl.className = "result_row";
-          divEl.innerHTML = `<span class="lg">기준연도</span><span class="md">${newSalaries[i].year}</span><span class="sm">경력</span><span class="xs text_center">${newSalaries[i].career}</span><span class="sm">연봉</span><span class="xl text_right">${newSalaries[i].newSalary}</span>`;
-          resultEl.appendChild(divEl);
-        }
+
+        // 재계산 시 스크롤 초기화
+        document.querySelector(".table-wrapper").scrollTop = 0;
+
         return newSalaries;
       };
-      const calBtn = document.querySelector(".calculate");
-      calBtn.addEventListener("click", increaseSalary);
 
-      document.querySelector("#ratio").addEventListener("keyup", (e) => {
-        if (e.key === "Enter") {
-          increaseSalary();
-        }
+      // 계산 버튼 클릭 및 Enter 키 입력 처리
+      document.querySelector(".wrapper").addEventListener("submit", (e) => {
+        e.preventDefault();
+        increaseSalary();
       });
     </script>
   </body>
